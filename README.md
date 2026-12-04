@@ -123,6 +123,8 @@ React + TypeScript + Vite. Vitest covers scoring, validation, and reports. Playw
 
 `infra/` packages the demo using Node 24 and non-root Nginx on port 8080. Bicep defines a Consumption Container App (0.25 vCPU, 0.5 GiB, zero to one replica), a Basic private registry, and a user-assigned managed identity with registry-scoped AcrPull. No database or application telemetry is provisioned. The image build sets `VITE_DEMO_MODE=true`; normal local builds do not.
 
+The runtime base in `infra/Dockerfile` is pinned by version and multi-platform digest to `nginx/nginx-unprivileged:1.30.7-alpine`, which includes the stable NGINX fix for [the Container Apps nginx2root advisory](https://github.com/microsoft/azure-container-apps/issues/1901). The [upstream unprivileged image](https://github.com/nginx/docker-nginx-unprivileged#supported-image-registries-and-platforms) now publishes to the `nginx` Docker Hub namespace. Keep the version and digest updated together; the image retains UID 101 and port 8080. This source update does not patch running revisions until an authorized operator rebuilds and deploys it.
+
 ## Azure deployment
 
 The public demo runs in the Azure target configured through repository Actions Secrets. Do not commit the actual tenant, subscription, resource identifiers or endpoint to documentation. Images are built remotely in ACR; local Docker is not required. Registry admin credentials are disabled, and the app pulls images with managed identity.
